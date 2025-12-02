@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WRC Rally Standings 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a1a;
+            --accent: #dc143c;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --bg: #0f0f0f;
+            --card-bg: #ffffff;
+            --text: #ffffff;
+            --text-light: #b0b0b0;
+            --border: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, 
+                url('https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=800&h=400&fit=crop') 0%,
+                url('https://images.unsplash.com/photo-1624181505928-3407d3a72e8d?w=800&h=400&fit=crop') 25%,
+                url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe3e?w=800&h=400&fit=crop') 50%,
+                url('https://images.unsplash.com/photo-1617654112368-307921291f42?w=800&h=400&fit=crop') 75%,
+                url('https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=800&h=400&fit=crop') 100%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            animation: bgShift 15s ease-in-out infinite;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.8), rgba(139, 0, 0, 0.9));
+            color: white;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 16px rgba(220, 20, 60, 0.3);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(220, 20, 60, 1), rgba(178, 34, 34, 1));
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 15px 30px rgba(220, 20, 60, 0.5);
+        }
+
+        .btn.active {
+            background: linear-gradient(135deg, #dc143c, #8b0000);
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(220, 20, 60, 0.6);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .standings-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 0;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+            border-left: 6px solid var(--accent);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary), #1a1a1a);
+            color: white;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #f9f9f9;
+            transform: scale(1.01);
+        }
+
+        tbody tr:nth-child(1) {
+            background: rgba(46, 204, 113, 0.08);
+        }
+
+        tbody tr:nth-child(2) {
+            background: rgba(192, 192, 192, 0.05);
+        }
+
+        tbody tr:nth-child(3) {
+            background: rgba(205, 127, 50, 0.05);
+        }
+
+        .rank {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+
+        .rank.top3 {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .driver-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .driver-flag {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .driver-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .car-model {
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        .points {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+
+        .stage-time {
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .stage-header {
+            text-align: center;
+            padding: 8px;
+            background: rgba(30, 60, 114, 0.08);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .podium {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .podium-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .podium-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), #ff9f43);
+        }
+
+        .podium-rank {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .podium-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .podium-points {
+            font-size: 1.5em;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .podium-points-label {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float3d {
+            0%, 100% {
+                transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+            }
+            25% {
+                transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+            }
+            50% {
+                transform: translateY(-20px) rotateX(10deg) rotateY(-5deg);
+            }
+            75% {
+                transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+            }
+        }
+
+        .btn {
+            perspective: 1000px;
+        }
+
+        .controls {
+            perspective: 1200px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .standings-container {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 0.85em;
+            }
+
+            .tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏁 Last Bullet Rally Championship</h1>
+            <p>World Rally Championship - 4 Stage's | 4WD Category</p>
+        </header>
+
+        <div class="controls" id="mainTabs">
+            <button class="btn active" onclick="switchTab('podium')">🏆 PODIUM</button>
+            <button class="btn" onclick="switchTab('stage1')">🏁 Stage I</button>
+            <button class="btn" onclick="switchTab('stage2')">🏁 Stage II</button>
+            <button class="btn" onclick="switchTab('stage3')">🏁 Stage III</button>
+            <button class="btn" onclick="switchTab('stage4')">🏁 Stage IV</button>
+            <button class="btn" onclick="switchTab('stage5')">🏁 Stage V</button>
+            <button class="btn" onclick="switchTab('general')">📊 Overall Ranking</button>
+            <button class="btn" onclick="switchTab('rules')">📋 Rules</button>
+        </div>
+
+        <div id="podium" class="view-section">
+            <div class="podium" id="podiumContainer"></div>
+            <div class="stats" id="statsContainer"></div>
+        </div>
+
+        <div id="stage1" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">🏁 Stage I - The Path of the Gods </h2>
+                <div class="stage-image" style="background-image: url('https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=1200&h=300&fit=crop'); height: 250px; margin-bottom: 20px; background-size: cover; background-position: center; border: 3px solid var(--accent); box-shadow: inset 0 0 30px rgba(220,20,60,0.4);"></div>
+                <div class="table-wrapper" id="stage1Table"></div>
+            </div>
+        </div>
+
+        <div id="stage2" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">🏁 Stage II - The Path of Horrors</h2>
+                <div class="stage-image" style="background-image: url('https://images.unsplash.com/photo-1624181505928-3407d3a72e8d?w=1200&h=300&fit=crop'); height: 250px; margin-bottom: 20px; background-size: cover; background-position: center; border: 3px solid var(--accent); box-shadow: inset 0 0 30px rgba(220,20,60,0.4);"></div>
+                <div class="table-wrapper" id="stage2Table"></div>
+            </div>
+        </div>
+
+        <div id="stage3" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">🏁 Stage III - Kazarov Road</h2>
+                <div class="stage-image" style="background-image: url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe3e?w=1200&h=300&fit=crop'); height: 250px; margin-bottom: 20px; background-size: cover; background-position: center; border: 3px solid var(--accent); box-shadow: inset 0 0 30px rgba(220,20,60,0.4);"></div>
+                <div class="table-wrapper" id="stage3Table"></div>
+            </div>
+        </div>
+
+        <div id="stage4" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">🏁 Stage IV - The Fortress Road</h2>
+                <div class="stage-image" style="background-image: url('https://images.unsplash.com/photo-1617654112368-307921291f42?w=1200&h=300&fit=crop'); height: 250px; margin-bottom: 20px; background-size: cover; background-position: center; border: 3px solid var(--accent); box-shadow: inset 0 0 30px rgba(220,20,60,0.4);"></div>
+                <div class="table-wrapper" id="stage4Table"></div>
+            </div>
+        </div>
+
+        <div id="stage5" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">🏁 Stage  V - The King of the Hills</h2>
+                <div class="stage-image" style="background-image: url('https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=1200&h=300&fit=crop'); height: 250px; margin-bottom: 20px; background-size: cover; background-position: center; border: 3px solid var(--accent); box-shadow: inset 0 0 30px rgba(220,20,60,0.4);"></div>
+                <div class="table-wrapper" id="stage5Table"></div>
+            </div>
+        </div>
+
+        <div id="general" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">📊 Overall Ranking - Seasons 2025</h2>
+                <div class="table-wrapper" id="generalTable"></div>
+            </div>
+        </div>
+
+        <div id="rules" class="view-section" style="display: none;">
+            <div class="standings-container">
+                <h2 style="margin-bottom: 20px; color: var(--accent);">📋 Rules L.B Chmapionship</h2>
+                <div style="color: var(--primary); line-height: 1.8;">
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">1. CONDIȚII GENERALE</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Categoria: 4WD Rally</li>
+                        <li>Sezon: 2025</li>
+                        <li>Stage's : 4 </li>
+                        <li>Sistem de punctaj: L.B System</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">2. VEHICULE ELIGIBILE</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Doar mașini Rally (4WD) sunt acceptate</li>
+                        <li>Doar masini offrad sau custom offroad</li>
+						<li>Echipare offroad (Cauciucrui,cusca de protectie,etc)</li>
+						<li>Echipare la alegere (motor,frane,turbo,etc)</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">3. SISTEM DE PUNCTAJ</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Locul 1: 25 puncte</li>
+                        <li>Locul 2: 17 puncte</li>
+                        <li>Locul 3: 15 puncte</li>
+                        <li>Locul 4: 12 puncte</li>
+                        <li>Locul 5: 10 puncte</li>
+                        <li>Locul 6: 8 puncte</li>
+                        <li>Locul 7: 6 puncte</li>
+                        <li>Locul 8: 4 puncte</li>
+                        <li>Locul 9: 2 puncte</li>
+                        <li>Locul 10: 1 punct</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">4. CONDIȚII DE ELIGIBILITATE PILOT</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Vârsta minimă: 18 ani</li>
+                        <li>Permis categoria B</li>
+                        <li>Asigurare rally completă si de participare</li>
+                        <li>Echipament de protecție aprobat</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">5. TRASEE ȘI ETAPE</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>4 Etape existente</li>
+                        <li>Prezentarea inainte</li>
+                        <li>Penalizări pentru depășirea timpului</li>
+                        <li>Lichidări obligatorii între etape</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">6. PENALIZĂRI</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Depășire timp: 10 secunde/minut</li>
+                        <li>Ieșire din traseu: Descalificare</li>
+                        <li>Accident cu pagube: Descalificare</li>
+                        <li>Non-prezență: 0 puncte</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--accent);">7. CLASAMENT FINAL</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Clasament pe bază de punctaje totale</li>
+                        <li>In caz de egalitate: Mai multe victorii = Locul mai bun</li>
+                        <li>Campion: Cel mai mare punctaj după 4 raliuri</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Date WRC Rally - 5 Stages
+        const rallies = [
+            {
+                name: "Monte Carlo Rally",
+                stage: 1,
+                date: "19-22 Ianuarie 2025",
+                image: "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=1200&h=300&fit=crop"
+            },
+            {
+                name: "Sweden Rally",
+                stage: 2,
+                date: "13-16 Februarie 2025",
+                image: "https://images.unsplash.com/photo-1624181505928-3407d3a72e8d?w=1200&h=300&fit=crop"
+            },
+            {
+                name: "Mexico Rally",
+                stage: 3,
+                date: "20-23 Martie 2025",
+                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe3e?w=1200&h=300&fit=crop"
+            },
+            {
+                name: "Croatia Rally",
+                stage: 4,
+                date: "17-20 Aprilie 2025",
+                image: "https://images.unsplash.com/photo-1617654112368-307921291f42?w=1200&h=300&fit=crop"
+            },
+            {
+                name: "Portugal Rally",
+                stage: 5,
+                date: "21-24 Mai 2025",
+                image: "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=1200&h=300&fit=crop"
+            }
+        ];
+
+        // Drivers Data with realistic WRC information
+        const drivers = [
+            {
+                rank: 1,
+                name: "Thierry Neuville",
+                flag: "🇧🇪",
+                team: "Hyundai i20 N Rally1",
+                car: "Hyundai",
+                totalPoints: 92,
+                stages: [
+                    { time: "1:04:32", points: 25 },
+                    { time: "1:06:15", points: 25 },
+                    { time: "1:02:18", points: 22 },
+                    { time: "1:05:47", points: 20 }
+                ]
+            },
+            {
+                rank: 2,
+                name: "Elfyn Evans",
+                flag: "🇬🇧",
+                team: "Toyota GR Yaris Rally1",
+                car: "Toyota",
+                totalPoints: 78,
+                stages: [
+                    { time: "1:04:58", points: 17 },
+                    { time: "1:05:42", points: 17 },
+                    { time: "1:03:45", points: 20 },
+                    { time: "1:06:12", points: 24 }
+                ]
+            },
+            {
+                rank: 3,
+                name: "Ott Tänak",
+                flag: "🇪🇪",
+                team: "Hyundai i20 N Rally1",
+                car: "Hyundai",
+                totalPoints: 71,
+                stages: [
+                    { time: "1:05:22", points: 15 },
+                    { time: "1:07:08", points: 12 },
+                    { time: "1:04:12", points: 17 },
+                    { time: "1:06:35", points: 27 }
+                ]
+            },
+            {
+                rank: 4,
+                name: "Sébastien Ogier",
+                flag: "🇫🇷",
+                team: "Toyota GR Yaris Rally1",
+                car: "Toyota",
+                totalPoints: 64,
+                stages: [
+                    { time: "1:06:10", points: 12 },
+                    { time: "1:06:58", points: 10 },
+                    { time: "1:05:30", points: 15 },
+                    { time: "1:07:20", points: 27 }
+                ]
+            },
+            {
+                rank: 5,
+                name: "Adrien Fourmaux",
+                flag: "🇫🇷",
+                team: "M-Sport Ford Puma Rally1",
+                car: "Ford",
+                totalPoints: 52,
+                stages: [
+                    { time: "1:07:15", points: 10 },
+                    { time: "1:08:22", points: 8 },
+                    { time: "1:06:48", points: 12 },
+                    { time: "1:08:45", points: 22 }
+                ]
+            },
+            {
+                rank: 6,
+                name: "Takamoto Katsuta",
+                flag: "🇯🇵",
+                team: "Toyota GR Yaris Rally1",
+                car: "Toyota",
+                totalPoints: 41,
+                stages: [
+                    { time: "1:08:30", points: 8 },
+                    { time: "1:09:15", points: 6 },
+                    { time: "1:07:22", points: 10 },
+                    { time: "1:09:50", points: 17 }
+                ]
+            },
+            {
+                rank: 7,
+                name: "Kalle Rovanperä",
+                flag: "🇫🇮",
+                team: "Toyota GR Yaris Rally1",
+                car: "Toyota",
+                totalPoints: 38,
+                stages: [
+                    { time: "1:09:45", points: 6 },
+                    { time: "1:10:08", points: 4 },
+                    { time: "1:08:15", points: 8 },
+                    { time: "1:10:32", points: 20 }
+                ]
+            },
+            {
+                rank: 8,
+                name: "Gus Greensmith",
+                flag: "🇬🇧",
+                team: "Ford Puma Rally1",
+                car: "Ford",
+                totalPoints: 28,
+                stages: [
+                    { time: "1:10:22", points: 4 },
+                    { time: "1:11:45", points: 2 },
+                    { time: "1:09:58", points: 6 },
+                    { time: "1:11:20", points: 16 }
+                ]
+            },
+            {
+                rank: 9,
+                name: "Dani Sordo",
+                flag: "🇪🇸",
+                team: "Hyundai i20 N Rally1",
+                car: "Hyundai",
+                totalPoints: 24,
+                stages: [
+                    { time: "1:11:15", points: 2 },
+                    { time: "1:12:30", points: 0 },
+                    { time: "1:10:45", points: 4 },
+                    { time: "1:12:10", points: 18 }
+                ]
+            },
+            {
+                rank: 10,
+                name: "Sami Pajari",
+                flag: "🇫🇮",
+                team: "Toyota GR Yaris Rally1",
+                car: "Toyota",
+                totalPoints: 19,
+                stages: [
+                    { time: "1:12:08", points: 1 },
+                    { time: "1:13:22", points: 0 },
+                    { time: "1:11:30", points: 2 },
+                    { time: "1:13:45", points: 16 }
+                ]
+            }
+        ];
+
+        let currentView = 'podium';
+        let currentStage = 0;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
+            document.getElementById(tab).style.display = 'block';
+            
+            document.querySelectorAll('.controls .btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'stage1') {
+                renderStageTable(0, 'stage1Table');
+            } else if (tab === 'stage2') {
+                renderStageTable(1, 'stage2Table');
+            } else if (tab === 'stage3') {
+                renderStageTable(2, 'stage3Table');
+            } else if (tab === 'stage4') {
+                renderStageTable(3, 'stage4Table');
+            } else if (tab === 'stage5') {
+                renderStageTable(4, 'stage5Table');
+            } else if (tab === 'general') {
+                renderGeneralStandings();
+            } else if (tab === 'podium') {
+                renderPodium();
+            }
+        }
+
+        function renderPodium() {
+            const top3 = drivers.slice(0, 3);
+            const podiumHTML = top3.map((driver, idx) => `
+                <div class="podium-card">
+                    <div class="driver-flag">${driver.flag}</div>
+                    <div class="podium-rank">#${idx + 1} 🏆</div>
+                    <div class="podium-name">${driver.name}</div>
+                    <div class="car-model">${driver.team}</div>
+                    <div style="margin: 15px 0; border-top: 2px solid #ecf0f1; padding-top: 15px;">
+                        <div class="podium-points-label">PUNCTE TOTALE</div>
+                        <div class="podium-points">${driver.totalPoints} pts</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('podiumContainer').innerHTML = podiumHTML;
+
+            // Stats
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">LIDER CLASAMENT</div>
+                    <div class="stat-value">${drivers[0].name}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">TRASEE DISPUTATE</div>
+                    <div class="stat-value">4 / 4</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">PILOȚI INSCRIEȚI</div>
+                    <div class="stat-value">${drivers.length}</div>
+                </div>
+            `;
+
+            document.getElementById('statsContainer').innerHTML = statsHTML;
+        }
+
+        function renderStageTable(stageIdx, containerId) {
+            const stage = rallies[stageIdx];
+            const tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 40%;">PILOT</th>
+                            <th style="width: 20%;">ECHIPĂ</th>
+                            <th style="width: 20%;">TIMP</th>
+                            <th style="width: 15%;">PUNCTE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${drivers.map((driver, idx) => {
+                            const stageData = driver.stages[stageIdx];
+                            return `
+                                <tr>
+                                    <td><span class="rank ${idx < 3 ? 'top3' : ''}">${driver.rank}</span></td>
+                                    <td>
+                                        <div class="driver-info">
+                                            <div class="driver-flag">${driver.flag}</div>
+                                            <div>
+                                                <div class="driver-name">${driver.name}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${driver.car}</td>
+                                    <td class="stage-time">${stageData.time}</td>
+                                    <td><span class="points">${stageData.points} pts</span></td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById(containerId).innerHTML = tableHTML;
+        }
+
+        function renderGeneralStandings() {
+            const tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 40%;">PILOT</th>
+                            <th style="width: 20%;">ECHIPĂ</th>
+                            <th style="width: 15%;">PUNCTE TOTALE</th>
+                            <th style="width: 20%;">TRASEE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${drivers.map((driver, idx) => {
+                            return `
+                                <tr>
+                                    <td><span class="rank ${idx < 3 ? 'top3' : ''}">${driver.rank}</span></td>
+                                    <td>
+                                        <div class="driver-info">
+                                            <div class="driver-flag">${driver.flag}</div>
+                                            <div>
+                                                <div class="driver-name">${driver.name}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${driver.car}</td>
+                                    <td><span class="points">${driver.totalPoints} pts</span></td>
+                                    <td style="font-size: 0.9em; color: var(--text-light);">${driver.stages.map(s => s.points).join(' + ')} = ${driver.totalPoints}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('generalTable').innerHTML = tableHTML;
+        }
+
+        // Initial render
+        renderPodium();
+    </script>
+</body>
+</html>
